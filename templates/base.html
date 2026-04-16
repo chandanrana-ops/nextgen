@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Assignment Reminder - Stay Organized</title>
+  
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="Manage your assignments efficiently with reminders, priorities, and progress tracking.">
+  <meta name="keywords" content="assignment, reminder, student, productivity, task management">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container">
+      <a class="brand" href="{{ url_for('index') }}">Assignment Reminder</a>
+      <nav>
+        {% if user %}
+          <a class="btn primary" href="{{ url_for('add') }}">➕ Add Assignment</a>
+          <span class="user">👤 {{ user.name or user.email }}</span>
+          <button id="theme-toggle" class="btn theme-toggle" title="Toggle Dark Mode">🌙</button>
+          <a class="btn" href="{{ url_for('logout') }}">🚪 Logout</a>
+        {% else %}
+          <button id="theme-toggle" class="btn theme-toggle" title="Toggle Dark Mode">🌙</button>
+          <a class="btn" href="{{ url_for('login') }}">🔐 Login</a>
+          <a class="btn primary" href="{{ url_for('signup') }}">✨ Signup</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+  
+  <main class="container">
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <ul class="flash">
+          {% for m in messages %}
+            <li>{{ m }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+    
+    {% block content %}{% endblock %}
+  </main>
+  
+  <footer style="text-align: center; padding: 40px 20px; color: var(--text-secondary); font-size: 0.9rem;">
+    <p>Made with ❤️ for students | © 2025 Assignment Reminder</p>
+  </footer>
+  
+  <!-- JavaScript -->
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

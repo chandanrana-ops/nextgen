@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- Dashboard Statistics -->
+<div class="stats-grid fade-in">
+  <div class="stat-card">
+    <h3>📊 Total Assignments</h3>
+    <div class="stat-value">{{ assignments|length }}</div>
+  </div>
+  <div class="stat-card">
+    <h3>⏳ Pending</h3>
+    <div class="stat-value">{{ assignments|selectattr('status', 'equalto', 'pending')|list|length if assignments else 0
+      }}</div>
+  </div>
+  <div class="stat-card">
+    <h3>🚀 In Progress</h3>
+    <div class="stat-value">{{ assignments|selectattr('status', 'equalto', 'in_progress')|list|length if assignments
+      else 0 }}</div>
+  </div>
+  <div class="stat-card">
+    <h3>✅ Completed</h3>
+    <div class="stat-value">{{ assignments|selectattr('status', 'equalto', 'completed')|list|length if assignments else
+      0 }}</div>
+  </div>
+</div>
+
+<section class="fade-in">
+  <h2>📚 Your Assignments</h2>
+
+  <!-- Filters -->
+  <form method="get" class="filters">
+    <input type="text" name="q" value="{{ q }}" placeholder="🔍 Search title...">
+    <input type="text" name="course" value="{{ course }}" placeholder="📖 Filter by course...">
+
+    <select name="priority">
+      <option value="">All Priorities</option>
+      <option value="high" {% if request.args.get('priority')=='high' %}selected{% endif %}>🔴 High</option>
+      <option value="medium" {% if request.args.get('priority')=='medium' %}selected{% endif %}>🟡 Medium</option>
+      <option value="low" {% if request.args.get('priority')=='low' %}selected{% endif %}>🟢 Low</option>
+    </select>
+
+    <select name="status">
+      <option value="">All Status</option>
+      <option value="pending" {% if request.args.get('status')=='pending' %}selected{% endif %}>⏳ Pending</option>
+      <option value="in_progress" {% if request.args.get('status')=='in_progress' %}selected{% endif %}>🚀 In Progress
+      </option>
+      <option value="completed" {% if request.args.get('status')=='completed' %}selected{% endif %}>✅ Completed</option>
+    </select>
+
+    <button class="btn primary" type="submit">🔎 Filter</button>
+    {% if q or course or request.args.get('priority') or request.args.get('status') %}
+    <a class="btn" href="{{ url_for('index') }}">🔄 Clear</a>
+    {% endif %}
+  </form>
+
+  {% if assignments and assignments|length > 0 %}
+  <div class="table-wrapper">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Course</th>
+          <th>Priority</th>
+          <th>Status</th>
+          <th>Progress</th>
+          <th>Due Date</th>
+          <th>Reminder</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in assignments %}
+        <tr>
+          <td>
+            <strong>{{ a.title }}</strong>
+            {% if a.description %}
+            <br><small style="color: var(--text-secondary);">{{ a.description[:50] }}{% if a.description|length > 50
+              %}...{% endif %}</small>
+            {% endif %}
+          </td>
+          <td>
+            {% if a.course %}
+            <span class="chip">📖 {{ a.course }}</span>
+            {% else %}
+            <span style="color: var(--text-tertiary);">-</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if a.priority == 'high' %}
+            <span class="badge priority-high">🔴 High</span>
+            {% elif a.priority == 'medium' %}
+            <span class="badge priority-medium">🟡 Medium</span>
+            {% elif a.priority == 'low' %}
+            <span class="badge priority-low">🟢 Low</span>
+            {% else %}
+            <span class="badge">-</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if a.status == 'completed' %}
+            <span class="badge success">✅ Completed</span>
+            {% elif a.status == 'in_progress' %}
+            <span class="badge info">🚀 In Progress</span>
+            {% elif a.status == 'pending' %}
+            <span class="badge warn">⏳ Pending</span>
+            {% else %}
+            <span class="badge">-</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if a.progress is defined and a.progress is not none %}
+            <div class="progress-bar" style="width: 100px;">
+              <div class="progress-fill" style="width: {{ a.progress }}%;"></div>
+            </div>
+            <small style="color: var(--text-secondary);">{{ a.progress }}%</small>
+            {% else %}
+            <span style="color: var(--text-tertiary);">-</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if a.due_date %}
+            <span style="font-size: 0.9rem;">{{ a.due_date[:16].replace('T', ' ') }}</span>
+            {% else %}
+            <span style="color: var(--text-tertiary);">-</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if a.remind_at %}
+            {% if a.reminder_sent %}
+            <span class="badge success">✉️ Sent</span>
+            {% else %}
+            <span class="badge warn">⏰ Scheduled</span>
+            {% endif %}
+            {% else %}
+            <span class="badge">None</span>
+            {% endif %}
+          </td>
+          <td class="actions">
+            <a class="btn" href="{{ url_for('edit', aid=a.id) }}" title="Edit">✏️</a>
+            <form method="post" action="{{ url_for('delete', aid=a.id) }}" style="display: inline;">
+              <button class="btn danger" type="submit" onclick="return confirm('Delete {{ a.title }}?');"
+                title="Delete">🗑️</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="emoji">📝</div>
+    <h3>No Assignments Yet</h3>
+    <p>Start by adding your first assignment to stay organized!</p>
+    <a class="btn primary" href="{{ url_for('add') }}">➕ Add Your First Assignment</a>
+  </div>
+  {% endif %}
+</section>
+
+{% endblock %}

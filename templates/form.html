@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="fade-in">
+  <h2>{{ '✏️ Edit Assignment' if assignment else '➕ Add Assignment' }}</h2>
+
+  <form method="post" enctype="multipart/form-data" class="form" id="assignment-form">
+    <!-- Title -->
+    <div class="field">
+      <label>📝 Title *</label>
+      <input type="text" name="title" value="{{ assignment.title if assignment else '' }}" required
+        placeholder="Enter assignment title...">
+    </div>
+
+    <!-- Description -->
+    <div class="field">
+      <label>📄 Description</label>
+      <textarea name="description" rows="4"
+        placeholder="Add details about your assignment...">{{ assignment.description if assignment else '' }}</textarea>
+    </div>
+
+    <!-- Course -->
+    <div class="field">
+      <label>📖 Course</label>
+      <input type="text" name="course" value="{{ assignment.course if assignment else '' }}"
+        placeholder="e.g., Mathematics, Physics, Computer Science...">
+    </div>
+
+    <!-- Priority and Status Row -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+      <!-- Priority -->
+      <div class="field">
+        <label>🎯 Priority</label>
+        <select name="priority">
+          <option value="">Select Priority</option>
+          <option value="high" {% if assignment and assignment.priority=='high' %}selected{% endif %}>🔴 High</option>
+          <option value="medium" {% if assignment and assignment.priority=='medium' %}selected{% endif %}>🟡 Medium
+          </option>
+          <option value="low" {% if assignment and assignment.priority=='low' %}selected{% endif %}>🟢 Low</option>
+        </select>
+        <div id="priority-preview" class="badge mt-2">Select Priority</div>
+      </div>
+
+      <!-- Status -->
+      <div class="field">
+        <label>📊 Status</label>
+        <select name="status">
+          <option value="pending" {% if not assignment or assignment.status=='pending' %}selected{% endif %}>⏳ Pending
+          </option>
+          <option value="in_progress" {% if assignment and assignment.status=='in_progress' %}selected{% endif %}>🚀 In
+            Progress</option>
+          <option value="completed" {% if assignment and assignment.status=='completed' %}selected{% endif %}>✅
+            Completed</option>
+        </select>
+        <div id="status-preview" class="badge mt-2">Pending</div>
+      </div>
+    </div>
+
+    <!-- Category -->
+    <div class="field">
+      <label>🏷️ Category / Tag</label>
+      <input type="text" name="category" value="{{ assignment.category if assignment else '' }}"
+        placeholder="e.g., Homework, Project, Exam Prep...">
+      <small>Optional: Add a category or tag to organize your assignments</small>
+    </div>
+
+    <!-- Progress -->
+    <div class="field">
+      <label>📈 Progress</label>
+      <input type="range" name="progress" id="progress-slider" class="progress-slider" min="0" max="100"
+        value="{{ assignment.progress if assignment and assignment.progress is not none else 0 }}">
+      <span id="progress-value" class="progress-value">0%</span>
+      <small>Drag the slider to update your progress</small>
+    </div>
+
+    <!-- Due Date and Remind At Row -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+      <!-- Due Date -->
+      <div class="field">
+        <label>📅 Due Date</label>
+        <input type="datetime-local" name="due_date"
+          value="{{ (assignment.due_date[:16]) if assignment and assignment.due_date else '' }}">
+      </div>
+
+      <!-- Remind At -->
+      <div class="field">
+        <label>⏰ Remind At</label>
+        <input type="datetime-local" name="remind_at"
+          value="{{ (assignment.remind_at[:16]) if assignment and assignment.remind_at else '' }}">
+      </div>
+    </div>
+
+    <!-- Email -->
+    <div class="field">
+      <label>📧 Email for Reminder</label>
+      <input type="email" name="email" value="{{ assignment.email if assignment else '' }}"
+        placeholder="your.email@example.com">
+      <small>Optional: Receive email reminders (requires email configuration)</small>
+    </div>
+
+    <!-- Notes -->
+    <div class="field">
+      <label>📌 Notes</label>
+      <textarea name="notes" rows="3"
+        placeholder="Add any additional notes or comments...">{{ assignment.notes if assignment else '' }}</textarea>
+    </div>
+
+    <!-- File Attachment -->
+    <div class="field">
+      <label>📎 Attachment</label>
+      <input type="file" name="attachment" accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png">
+      <small id="file-name" style="color: var(--text-secondary);">
+        {% if assignment and assignment.attachment_url %}
+        Current: {{ assignment.attachment_url.split('/')[-1] }}
+        {% else %}
+        No file selected
+        {% endif %}
+      </small>
+      <small style="display: block; margin-top: 4px;">Supported: PDF, DOC, DOCX, TXT, JPG, PNG (Max 10MB)</small>
+    </div>
+
+    <!-- Actions -->
+    <div class="actions mt-3">
+      <button class="btn primary" type="submit">💾 Save Assignment</button>
+      <a class="btn" href="{{ url_for('index') }}">❌ Cancel</a>
+    </div>
+  </form>
+</section>
+
+<style>
+  @media (max-width: 768px) {
+    section>form>div[style*="grid-template-columns"] {
+      grid-template-columns: 1fr !important;
+    }
+  }
+</style>
+{% endblock %}

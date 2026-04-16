@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="auth">
+  <h2>Login</h2>
+  <form method="post" class="form auth-form">
+    <div class="field">
+      <label>Email</label>
+      <input type="email" name="email" required>
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" name="password" required>
+    </div>
+    <div class="actions">
+      <button class="btn" type="submit">Login</button>
+      <a class="btn" href="{{ url_for('signup') }}">Create account</a>
+    </div>
+  </form>
+</section>
+{% endblock %}
+
